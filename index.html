@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบทดสอบออนไลน์เพื่อการวิจัย — ศกร.ระดับตำบลปุลากง</title>
+  <!-- โหลด Tailwind CSS สำหรับจัดวางและออกแบบส่วนติดต่อผู้ใช้แบบ Responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- โหลดฟอนต์ภาษาไทย Noto Sans Thai และ Inter เพื่อความคมชัดและอ่านง่าย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef6ff',
+              100: '#d9ebff',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+            },
+            emeraldacc: {
+              50: '#ecfdf5',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* ซ่อนส่วนควบคุมที่ไม่จำเป็นเมื่อสั่งพิมพ์รายงานผล */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- ส่วนหัวหลักของระบบแบบทดสอบ (Header) -->
+  <header class="bg-gradient-to-r from-blue-800 via-blue-700 to-indigo-800 text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-900/60 border border-blue-400/30 text-blue-100 mb-2">
+            แบบทดสอบวัดทักษะการคิดวิเคราะห์ การรู้เท่าทันข้อมูลดิจิทัล และการประยุกต์ใช้ความรู้
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold leading-snug">
+            แบบทดสอบออนไลน์เพื่อการวิจัยในชั้นเรียน (ระดับมัธยมศึกษาตอนปลาย)
+          </h1>
+          <p class="text-sm text-blue-100 mt-1">
+            ศกร.ระดับตำบลปุลากง สกร.ระดับอำเภอยะหริ่ง จังหวัดปัตตานี • คะแนนเต็ม 25 คะแนน • เวลา 30 นาที
+          </p>
+        </div>
+
+        <!-- กล่องจับเวลาถอยหลัง 30 นาที -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 flex items-center justify-between md:justify-start gap-3 shrink-0">
+          <div>
+            <div class="text-xs text-blue-100">เวลาทำแบบทดสอบ</div>
+            <div id="timerDisplay" class="text-2xl font-bold tracking-wider tabular-nums">30:00</div>
+            <div id="timerWarning" class="text-[11px] text-amber-200 hidden">เหลือเวลาน้อยกว่า 5 นาที!</div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <button id="toggleTimerBtn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-blue-800 hover:bg-blue-50 transition cursor-pointer">
+              หยุดชั่วคราว
+            </button>
+            <button id="resetTimerBtn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-950/60 text-blue-100 hover:bg-blue-950 transition cursor-pointer">
+              เริ่มจับเวลาใหม่
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- แถบแจ้งเตือนสถานะการบันทึกอัตโนมัติ / การเชื่อมต่ออินเทอร์เน็ต -->
+  <div class="bg-amber-50 border-b border-amber-200 text-amber-900 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span id="networkDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span id="saveStatusText">ระบบบันทึกคำตอบอัตโนมัติในเบราว์เซอร์ (LocalStorage) — แม้สัญญาณอินเทอร์เน็ตไม่เสถียร คำตอบจะไม่สูญหาย</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clearSavedBtn" type="button"
+          class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition cursor-pointer">
+          ล้างข้อมูลที่บันทึกไว้
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- กล่องข้อความแจ้งเตือนภายในหน้า (แทน alert/confirm) -->
+  <div id="statusBanner" class="max-w-5xl w-full mx-auto px-4 sm:px-6 mt-4 hidden no-print">
+    <div id="statusBannerInner" class="rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border">
+      <span id="statusBannerMsg"></span>
+      <button id="closeBannerBtn" type="button" class="text-xs underline opacity-80 hover:opacity-100 cursor-pointer">ปิด</button>
+    </div>
+  </div>
+
+  <!-- เนื้อหาหลัก -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 space-y-6">
+
+    <!-- 1. ข้อมูลผู้เข้าสอบ (Student Info Header) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 print-card">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">ข้อมูลผู้ทำแบบทดสอบ</h2>
+          <p class="text-xs sm:text-sm text-slate-500">กรุณากรอกข้อมูลให้ครบถ้วนเพื่อใช้ประกอบการวิเคราะห์ผลการวิจัยและการส่งรายงานให้ครูผู้สอน</p>
+        </div>
+        <span class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 self-start">
+          หลักสูตร กศน./สกร. ระดับ ม.ปลาย (พ.ศ. 2551)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        <div>
+          <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            ชื่อ - นามสกุล <span class="text-rose-600">*</span>
+          </label>
+          <input id="studentName" type="text" placeholder="เช่น นาย/นางสาว ..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition" />
+        </div>
+
+        <div>
+          <label for="studentIdClass" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            รหัสนักศึกษา / กลุ่มเรียน <span class="text-rose-600">*</span>
+          </label>
+          <input id="studentIdClass" type="text" placeholder="เช่น 69101... / ม.ปลาย ปุลากง"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition" />
+        </div>
+
+        <div>
+          <label for="testType" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            ประเภทการสอบ <span class="text-rose-600">*</span>
+          </label>
+          <select id="testType"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition">
+            <option value="ก่อนเรียน (Pre-test)">ก่อนเรียน (Pre-test)</option>
+            <option value="หลังเรียน (Post-test)">หลังเรียน (Post-test)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. แถบความคืบหน้าและปุ่มข้ามไปยังข้อต่าง ๆ (Progress & Question Navigator) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 sticky top-2 z-20 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div class="text-sm font-semibold text-slate-700">
+          ความคืบหน้าการทำแบบทดสอบ:
+          <span id="progressCounter" class="text-blue-700 font-bold">0 / 13 ข้อ</span>
+          <span id="progressPercent" class="text-slate-500 text-xs ml-1">(0%)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> ตอบแล้ว
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> ยังไม่ตอบ
+          </span>
+        </div>
+      </div>
+
+      <!-- แถบ Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-3.5">
+        <div id="progressBarFill" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <!-- ปุ่มเลือกกระโดดไปยังข้อ 1-10 (ตอนที่ 1) และข้อ 11-13 (ตอนที่ 2) -->
+      <div class="flex flex-wrap gap-1.5 sm:gap-2" id="questionNavButtons" aria-label="แถบนำทางข้อคำถาม"></div>
+    </section>
+
+    <!-- 3. ตอนที่ 1: แบบปรนัย 10 ข้อ (10 คะแนน) -->
+    <section class="space-y-4">
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wide text-blue-700">ตอนที่ 1 • แบบปรนัย 4 ตัวเลือก</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-0.5">เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (10 ข้อ • 10 คะแนน)</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white text-blue-800 border border-blue-200 self-start">
+          ข้อละ 1 คะแนน
+        </span>
+      </div>
+
+      <div id="mcqContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- 4. ตอนที่ 2: แบบอัตนัยวิเคราะห์สถานการณ์ 3 ข้อ (15 คะแนน) -->
+    <section class="space-y-4 pt-2">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wide text-emerald-700">ตอนที่ 2 • แบบอัตนัยวิเคราะห์สถานการณ์และให้เหตุผล</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-0.5">วิเคราะห์สถานการณ์ ระบุเหตุผล และเลือกคะแนนตามเกณฑ์ Rubric (3 ข้อ • 15 คะแนน)</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white text-emerald-800 border border-emerald-200 self-start">
+          ข้อละ 5 คะแนน (0–5 คะแนน)
+        </span>
+      </div>
+
+      <div id="essayContainer" class="space-y-5"></div>
+    </section>
+
+    <!-- 5. ปุ่มตรวจคำตอบและสรุปผล -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 no-print">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">พร้อมตรวจคำตอบและดูสรุปผลคะแนนหรือยังครับ?</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            ระบบจะตรวจคำตอบตอนที่ 1 อัตโนมัติ พร้อมเฉลยและคำอธิบายรายข้อ รวมกับคะแนนตอนที่ 2 เพื่อสรุปผลรวม 25 คะแนน
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="gradeTestBtn" type="button"
+            class="px-6 py-3 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 shadow-sm transition cursor-pointer">
+            ตรวจคำตอบและสรุปผลคะแนน
+          </button>
+          <button id="reopenTestBtn" type="button"
+            class="px-4 py-3 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition hidden cursor-pointer">
+            กลับไปแก้ไขคำตอบ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. กล่องสรุปผลการสอบและส่งออกรายงาน (Results & Export Summary) -->
+    <section id="resultsSection" class="bg-white rounded-2xl shadow-md border-2 border-blue-200 p-5 sm:p-7 space-y-6 hidden print-card">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-slate-200">
+        <div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            สรุปผลการทำแบบทดสอบเพื่อการวิจัย
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">รายงานผลการประเมิน</h2>
+          <p id="resultStudentMeta" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+
+        <!-- ปุ่มพิมพ์ / ส่งออกข้อมูล -->
+        <div class="flex flex-wrap gap-2 no-print">
+          <button id="printReportBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer">
+            พิมพ์ / บันทึก PDF
+          </button>
+          <button id="exportTxtBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+            ดาวน์โหลด TXT
+          </button>
+          <button id="exportCsvBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+            ดาวน์โหลด CSV
+          </button>
+          <button id="exportJsonBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
+            ดาวน์โหลด JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- การ์ดสรุปคะแนน -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4">
+          <div class="text-xs font-medium text-blue-700">ตอนที่ 1 (ปรนัย)</div>
+          <div id="part1ScoreText" class="text-2xl sm:text-3xl font-bold text-blue-900 mt-1">0 / 10</div>
+          <div class="text-xs text-blue-600 mt-1">ตรวจอัตโนมัติ</div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+          <div class="text-xs font-medium text-emerald-700">ตอนที่ 2 (อัตนัย)</div>
+          <div id="part2ScoreText" class="text-2xl sm:text-3xl font-bold text-emerald-900 mt-1">0 / 15</div>
+          <div class="text-xs text-emerald-600 mt-1">ตามเกณฑ์ Rubric</div>
+        </div>
+
+        <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4">
+          <div class="text-xs font-medium text-indigo-700">คะแนนรวมทั้งหมด</div>
+          <div id="totalScoreText" class="text-2xl sm:text-3xl font-bold text-indigo-900 mt-1">0 / 25</div>
+          <div id="percentageText" class="text-xs font-semibold text-indigo-700 mt-1">คิดเป็น 0.00%</div>
+        </div>
+
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+          <div class="text-xs font-medium text-amber-800">ระดับความสามารถ</div>
+          <div id="proficiencyLevelText" class="text-lg sm:text-xl font-bold text-amber-950 mt-1.5">-</div>
+          <div id="proficiencyDescText" class="text-xs text-amber-800 mt-1">-</div>
+        </div>
+      </div>
+
+      <!-- พื้นที่แสดงสรุปคำตอบตอนที่ 2 และข้อเสนอแนะ -->
+      <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+        <h3 class="text-base font-bold text-slate-800">สรุปคำตอบตอนที่ 2 (วิเคราะห์สถานการณ์)</h3>
+        <div id="essaySummaryList" class="space-y-3 text-sm"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ส่วนท้าย (Footer) -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 text-center text-xs text-slate-500 mt-10 no-print">
+    ระบบแบบทดสอบออนไลน์เพื่อการวิจัยในชั้นเรียน • ศกร.ระดับตำบลปุลากง สกร.ระดับอำเภอยะหริ่ง จังหวัดปัตตานี
+  </footer>
+
+  <script>
+    /**
+     * ข้อมูลคำถามตอนที่ 1: แบบปรนัย 10 ข้อ (ข้อละ 1 คะแนน รวม 10 คะแนน)
+     * อ้างอิงจากปัญหาการเรียนรู้ในบันทึกหลังสอนและชุดแบบทดสอบวิจัย
+     */
+    const mcqQuestions = [
+      {
+        id: 1,
+        topic: "การสืบค้นข้อมูลและสัญญาณอินเทอร์เน็ตไม่เสถียร",
+        question: "เมื่อนักศึกษาต้องการค้นหาข้อมูลเรื่อง \"การแปรรูปผลิตภัณฑ์ประมงพื้นบ้านในชุมชน\" ทางอินเทอร์เน็ต แต่สัญญาณอินเทอร์เน็ตไม่เสถียรและมีข้อมูลจำนวนมาก ควรเลือกปฏิบัติอย่างไรจึงเหมาะสมที่สุด",
+        choices: {
+          ก: "คัดลอกข้อความจากโพสต์แรกที่เห็นบนสื่อสังคมออนไลน์มาใช้ทันที",
+          ข: "กำหนดคำสำคัญ (Keyword) ให้ชัดเจน บันทึกหน้าเว็บ/ใบความรู้ที่เปิดได้เก็บไว้อ่าน และตรวจสอบแหล่งที่มาของข้อมูล",
+          ค: "เปลี่ยนหัวข้อเรื่องใหม่ทันทีโดยไม่ต้องค้นคว้าเพิ่มเติม",
+          ง: "เชื่อเฉพาะข้อมูลที่มีคนกดไลก์หรือแชร์จำนวนมาก"
+        },
+        answer: "ข",
+        explanation: "การกำหนดคำสำคัญ (Keyword) ช่วยให้ค้นหาได้ตรงประเด็น การบันทึกหน้าเว็บหรือใบความรู้สำรองช่วยรับมือกับสัญญาณอินเทอร์เน็ตที่ไม่เสถียร และการตรวจสอบแหล่งที่มาช่วยคัดกรองข้อมูลที่น่าเชื่อถือ"
+      },
+      {
+        id: 2,
+        topic: "กระบวนการคิดเป็นกับการตัดสินใจด้านอาชีพ",
+        question: "ข้อความใดต่อไปนี้สะท้อนการใช้ \"กระบวนการคิดเป็น\" ในการตัดสินใจเรื่องการประกอบอาชีพได้ดีที่สุด",
+        choices: {
+          ก: "เลือกขายสินค้าตามกระแสเพราะเพื่อนทำแล้วได้กำไรเร็ว",
+          ข: "ปฏิเสธการทำอาชีพใหม่ทันทีเพราะไม่เคยทำมาก่อน",
+          ค: "สำรวจข้อมูลตนเอง (ความถนัด ทุน เวลา) ข้อมูลชุมชน/ตลาด และข้อมูลวิชาการ ก่อนเปรียบเทียบทางเลือกและผลที่จะตามมา",
+          ง: "รอให้ผู้อื่นตัดสินใจแทนแล้วค่อยทำตาม"
+        },
+        answer: "ค",
+        explanation: "กระบวนการคิดเป็นเน้นการรวบรวมและวิเคราะห์ข้อมูลรอบด้าน ทั้งข้อมูลตนเอง ข้อมูลสังคม/ชุมชน และข้อมูลทางวิชาการ เพื่อนำไปเปรียบเทียบทางเลือกและตัดสินใจอย่างมีเหตุผล"
+      },
+      {
+        id: 3,
+        topic: "การกำหนดกลุ่มเป้าหมายและวิเคราะห์ผู้บริโภค",
+        question: "ในการทำแผนพัฒนาการตลาดสำหรับสินค้าในชุมชน ข้อใดแสดงถึงการกำหนดกลุ่มเป้าหมายและการวิเคราะห์ผู้บริโภคที่ชัดเจนที่สุด",
+        choices: {
+          ก: "ขายให้ทุกคนในประเทศโดยไม่แยกกลุ่ม",
+          ข: "ระบุกลุ่มลูกค้าหลัก เช่น วัยทำงานในพื้นที่ที่ต้องการอาหารพร้อมทาน สะดวก รสชาติกลมกล่อม และสั่งซื้อผ่านช่องทางที่เข้าถึงง่าย",
+          ค: "เน้นลดราคาให้ถูกที่สุดเพียงอย่างเดียวโดยไม่ดูต้นทุน",
+          ง: "ผลิตสินค้าจำนวนมากเท่ากันทุกเดือนโดยไม่สำรวจความต้องการ"
+        },
+        answer: "ข",
+        explanation: "การกำหนดกลุ่มเป้าหมายที่ดีต้องระบุลักษณะผู้บริโภค ความต้องการ/ปัญหา และช่องทางที่สอดคล้องกับพฤติกรรมลูกค้า เพื่อให้วางแผนการตลาดและจำหน่ายได้ตรงจุด"
+      },
+      {
+        id: 4,
+        topic: "การป้องกันการหลอกลวงออนไลน์ (Phishing) และ MFA",
+        question: "นักศึกษาได้รับข้อความทางแอปพลิเคชันแจ้งว่า \"บัญชีธนาคารของคุณถูกระงับ กรุณากดลิงก์นี้เพื่อยืนยันตัวตนด่วนภายใน 10 นาที\" พฤติกรรมใดปลอดภัยที่สุด",
+        choices: {
+          ก: "รีบกดลิงก์และกรอกรหัสผ่านเพื่อป้องกันบัญชีถูกปิด",
+          ข: "ส่งต่อลิงก์ให้เพื่อนช่วยตรวจสอบว่ากดได้หรือไม่",
+          ค: "ไม่กดลิงก์จากข้อความต้องสงสัย ตรวจสอบโดยตรงกับช่องทางทางการของหน่วยงาน และเปิดใช้การยืนยันตัวตนหลายขั้นตอน (MFA)",
+          ง: "ใช้รหัสผ่านเดียวกันกับบัญชีสื่อสังคมออนไลน์เพื่อความสะดวกในการจำ"
+        },
+        answer: "ค",
+        explanation: "ข้อความเร่งด่วนที่แนบลิงก์มักเข้าข่าย Phishing ควรยึดหลักไม่กดลิงก์ต้องสงสัย ตรวจสอบผ่านช่องทางทางการโดยตรง ไม่ใช้รหัสผ่านซ้ำ และเปิดใช้งาน MFA เพื่อเพิ่มความปลอดภัย"
+      },
+      {
+        id: 5,
+        topic: "การรู้เท่าทันข่าวสาร ข้อเท็จจริง vs ความคิดเห็น",
+        question: "ข้อใดแยกแยะระหว่าง \"ข่าวจริง/ข้อเท็จจริง\" กับ \"ความคิดเห็นหรือข่าวบิดเบือน\" ได้ถูกต้อง",
+        choices: {
+          ก: "ข้อความที่ขึ้นต้นว่า \"เขาว่ากันว่า...\" ถือเป็นข้อเท็จจริงทางวิทยาศาสตร์เสมอ",
+          ข: "ข้อความที่ระบุแหล่งอ้างอิงที่ตรวจสอบได้และแยกแยะตัวเลข/เหตุการณ์ออกจากมุมมองส่วนตัว มีความน่าเชื่อถือมากกว่าข้อความชี้นำอารมณ์ที่ไร้ที่มา",
+          ค: "ข้อความที่พาดหัวรุนแรงและเร่งให้รีบแชร์มักเป็นข้อมูลที่ผ่านการตรวจสอบแล้ว",
+          ง: "ความคิดเห็นส่วนตัวของผู้มีชื่อเสียงถือเป็นข้อเท็จจริงที่เปลี่ยนแปลงไม่ได้"
+        },
+        answer: "ข",
+        explanation: "ข้อเท็จจริงสามารถตรวจสอบพิสูจน์ได้และมีแหล่งอ้างอิงชัดเจน ส่วนความคิดเห็นเป็นมุมมองหรือการตีความ จึงต้องแยกแยะออกจากกันและระวังข้อความที่เร่งเร้าอารมณ์หรือบิดเบือน"
+      },
+      {
+        id: 6,
+        topic: "กฎหมายออนไลน์ สิทธิส่วนบุคคล และการเคารพสิทธิผู้อื่น",
+        question: "การกระทำใดในโลกออนไลน์ที่อาจเข้าข่ายละเมิดสิทธิผู้อื่นหรือผิดกฎหมายคุ้มครองข้อมูลส่วนบุคคล/กฎหมายที่เกี่ยวข้อง",
+        choices: {
+          ก: "ขออนุญาตเจ้าของภาพหรือข้อมูลก่อนเผยแพร่ และไม่นำข้อมูลส่วนตัวของผู้อื่นมาประจานหรือเผยแพร่โดยไม่ได้รับอนุญาต",
+          ข: "ถ่ายภาพบัตรประชาชนหรือข้อมูลส่วนตัวของคนอื่นลงกลุ่มสาธารณะเพื่อล้อเลียน",
+          ค: "ตรวจสอบลิขสิทธิ์และให้เครดิตแหล่งที่มาเมื่อนำผลงานผู้อื่นมาใช้",
+          ง: "แสดงความคิดเห็นอย่างสุภาพ มีเหตุผล และไม่หมิ่นประมาทผู้อื่น"
+        },
+        answer: "ก",
+        explanation: "การนำข้อมูลส่วนบุคคล เช่น ภาพถ่าย บัตรประชาชน หรือข้อมูลส่วนตัวของผู้อื่นไปเผยแพร่โดยไม่ได้รับอนุญาตหรือก่อให้เกิดความเสียหาย อาจละเมิดสิทธิและผิดกฎหมายที่เกี่ยวข้อง"
+      },
+      {
+        id: 7,
+        topic: "การใช้พลังงานไฟฟ้าและพฤติกรรมในครัวเรือน",
+        question: "หากครัวเรือนมีค่าไฟฟ้าสูงขึ้นผิดปกติ การวิเคราะห์เชื่อมโยงพฤติกรรมกับการใช้พลังงานในข้อใดสมเหตุสมผลที่สุด",
+        choices: {
+          ก: "เครื่องใช้ไฟฟ้าที่เปิดทิ้งไว้หรือตั้งอุณหภูมิไม่เหมาะสมและการใช้งานต่อเนื่องนาน ๆ มีผลต่อการใช้พลังงานและค่าใช้จ่ายในครัวเรือน",
+          ข: "ค่าไฟฟ้าขึ้นอยู่กับขนาดของหน้าจอโทรศัพท์มือถือเป็นหลัก",
+          ค: "การปิดสวิตช์เมื่อไม่ใช้งานไม่ช่วยประหยัดพลังงานแต่อย่างใด",
+          ง: "วงจรไฟฟ้าแบบอนุกรมและแบบขนานไม่มีความแตกต่างในการใช้งานจริงเลย"
+        },
+        answer: "ก",
+        explanation: "ปริมาณการใช้ไฟฟ้าขึ้นอยู่กับกำลังไฟฟ้าของเครื่องใช้ไฟฟ้า ระยะเวลาใช้งาน และพฤติกรรมการตั้งค่า/การปิดเมื่อไม่ใช้งาน ซึ่งส่งผลโดยตรงต่อค่าไฟฟ้าในครัวเรือน"
+      },
+      {
+        id: 8,
+        topic: "การวางแผนพัฒนาการผลิตหรือการบริการอย่างยั่งยืน",
+        question: "ในการจัดทำ \"แผนพัฒนาการผลิตหรือการบริการ\" ผู้เรียนควรคำนึงถึงองค์ประกอบใดควบคู่กันเพื่อให้เกิดความยั่งยืน",
+        choices: {
+          ก: "คุณภาพสินค้า/บริการ ต้นทุน ทรัพยากรในพื้นที่ และความต้องการของผู้บริโภค",
+          ข: "ต้นทุนวัตถุดิบโดยไม่คำนึงถึงคุณภาพหรือความปลอดภัย",
+          ค: "การเลียนแบบคู่แข่งทุกขั้นตอนโดยไม่ดูศักยภาพของตนเอง",
+          ง: "การเร่งผลิตให้มากที่สุดแม้จะเกิดของเสียจำนวนมาก"
+        },
+        answer: "ก",
+        explanation: "การวางแผนการผลิตหรือการบริการที่มีคุณภาพและยั่งยืนต้องสมดุลระหว่างคุณภาพ/มาตรฐาน ต้นทุน การใช้ทรัพยากรอย่างเหมาะสม และความต้องการของตลาด/ผู้บริโภค"
+      },
+      {
+        id: 9,
+        topic: "หลักการใช้ภาษา ระดับภาษา และภาษาพูด–ภาษาเขียน",
+        question: "ข้อความใดใช้ \"ระดับภาษา\" และแยก \"ภาษาพูด–ภาษาเขียน\" ได้เหมาะสมที่สุด",
+        choices: {
+          ก: "ในรายงานทางราชการเขียนว่า \"พวกเราไปลุยกันเลยนะ เดี๋ยวค่อยว่ากันอีกที\"",
+          ข: "ในการพูดคุยเล่นกับเพื่อนสนิทใช้ภาษาที่เป็นกันเอง ส่วนในบันทึกหรือรายงานทางการใช้ภาษาสุภาพ ชัดเจน และหลีกเลี่ยงคำทับศัพท์หรือคำสแลงที่ไม่จำเป็น",
+          ค: "ใช้คำย่อและภาษาวัยรุ่นในทุกเอกสารสำคัญเพื่อความทันสมัย",
+          ง: "ใช้ภาษาพูดที่คลุมเครือแทนการเขียนสรุปใจความสำคัญในทุกสถานการณ์"
+        },
+        answer: "ข",
+        explanation: "การใช้ภาษาที่มีประสิทธิภาพต้องเลือกคำ สำนวน และระดับภาษาให้เหมาะกับกาลเทศะ บุคคล และบริบท โดยแยกแยะภาษาพูดกับภาษาเขียนที่เป็นทางการให้ชัดเจน"
+      },
+      {
+        id: 10,
+        topic: "ปรัชญาของเศรษฐกิจพอเพียงและชุมชนพอเพียง",
+        question: "การนำหลักปรัชญาของเศรษฐกิจพอเพียงมาประยุกต์ใช้กับ \"ชุมชนพอเพียง\" สอดคล้องกับข้อใดมากที่สุด",
+        choices: {
+          ก: "พึ่งพาทรัพยากรภายนอกทั้งหมดและแข่งขันกันอย่างเดียว",
+          ข: "ใช้ทรัพยากรในท้องถิ่นอย่างรู้คุณค่า สร้างความร่วมมือและการพึ่งพาตนเองตามภูมิปัญญาและศักยภาพของชุมชน",
+          ค: "เน้นการบริโภคเกินตัวเพื่อสร้างภาพลักษณ์",
+          ง: "ละเลยผลกระทบต่อสิ่งแวดล้อมและคนในชุมชน"
+        },
+        answer: "ข",
+        explanation: "ชุมชนพอเพียงให้ความสำคัญกับการพึ่งพาตนเอง การใช้ทรัพยากรและภูมิปัญญาท้องถิ่นอย่างรู้คุณค่า มีภูมิคุ้มกันที่ดี และร่วมมือกันพัฒนาชุมชนอย่างสมดุลและยั่งยืน"
+      }
+    ];
+
+    /**
+     * ข้อมูลคำถามตอนที่ 2: แบบอัตนัยวิเคราะห์สถานการณ์ 3 ข้อ (ข้อละ 5 คะแนน รวม 15 คะแนน)
+     */
+    const essayQuestions = [
+      {
+        id: 11,
+        numberLabel: "สถานการณ์ที่ 1",
+        topic: "การตรวจสอบข้อมูลและกฎหมายออนไลน์",
+        scenario: "มีโพสต์ในสื่อสังคมออนไลน์อ้างว่า \"สมุนไพรชนิดหนึ่งรักษาโรคเรื้อรังได้หายขาด 100% ไม่ต้องพบแพทย์\" พร้อมแนบรูปบุคคลอื่นโดยไม่ได้ขออนุญาตและมีลิงก์ให้กรอกข้อมูลส่วนตัว",
+        prompt: "หากนักศึกษาพบโพสต์ลักษณะนี้ นักศึกษาจะตรวจสอบและตัดสินใจอย่างไรบ้าง (ระบุอย่างน้อย 2 ประเด็น พร้อมให้เหตุผลประกอบ)",
+        guidePoints: [
+          "ตรวจสอบข้อเท็จจริงทางการแพทย์และแหล่งที่มาที่น่าเชื่อถือ (เช่น หน่วยงานสาธารณสุข/แพทย์) ไม่เชื่อคำกล่าวอ้างเกินจริง",
+          "คำนึงถึงสิทธิส่วนบุคคลและกฎหมายที่เกี่ยวข้อง ไม่เผยแพร่ข้อมูล/ภาพบุคคลอื่นโดยไม่ได้รับอนุญาต และไม่กรอกข้อมูลส่วนตัวลงในลิงก์ที่ไม่น่าเชื่อถือ"
+        ]
+      },
+      {
+        id: 12,
+        numberLabel: "สถานการณ์ที่ 2",
+        topic: "การคิดวิเคราะห์และการแก้ปัญหาในชีวิตจริง",
+        scenario: "กลุ่มผู้เรียนต้องการจัดทำกิจกรรมสร้างรายได้หรือแก้ปัญหาในชุมชน (เช่น การแปรรูปสินค้าท้องถิ่น การลดค่าใช้จ่ายในครัวเรือน หรือการสื่อสารข้อมูลชุมชน) แต่สมาชิกบางคนยังไม่มั่นใจและมีความเห็นต่างกัน",
+        prompt: "นักศึกษาจะใช้กระบวนการคิดวิเคราะห์และวางแผนทำงานร่วมกันอย่างไรให้เกิดผลลัพธ์ที่เป็นรูปธรรมและสมาชิกทุกคนมีส่วนร่วม",
+        guidePoints: [
+          "เปิดพื้นที่รับฟังความคิดเห็นและสร้างความมั่นใจให้สมาชิกกล้าแสดงออก โดยแบ่งหน้าที่ตามความถนัดหรือจัดกลุ่มย่อยช่วยกัน",
+          "รวบรวมข้อมูลตนเอง ข้อมูลชุมชน และข้อมูลวิชาการ เปรียบเทียบข้อดี–ข้อจำกัด/ต้นทุน และกำหนดแผนปฏิบัติงานที่วัดผลได้จริง"
+        ]
+      },
+      {
+        id: 13,
+        numberLabel: "สถานการณ์ที่ 3",
+        topic: "การเชื่อมโยงความรู้สู่การปฏิบัติ",
+        scenario: "ผู้เรียนได้เรียนรู้เนื้อหาหลากหลายรายวิชา เช่น การใช้ภาษา การจัดการความรู้ การวางแผนอาชีพ พลังงานไฟฟ้า หรือความปลอดภัยไซเบอร์",
+        prompt: "จงยกตัวอย่างความรู้หรือทักษะที่ได้รับจากการเรียนมา 1 เรื่อง แล้วอธิบายว่านักศึกษาจะนำไปปรับใช้ในชีวิตประจำวันหรือการประกอบอาชีพของตนเองอย่างไร พร้อมระบุอุปสรรคที่อาจพบและวิธีรับมือ",
+        guidePoints: [
+          "ระบุความรู้หรือทักษะที่ชัดเจน 1 เรื่อง และอธิบายขั้นตอนการนำไปใช้จริงในชีวิตประจำวันหรือการประกอบอาชีพ",
+          "ระบุอุปสรรคที่สอดคล้องกับความเป็นจริง (เช่น เวลา ต้นทุน สัญญาณอินเทอร์เน็ต หรือความเคยชิน) พร้อมแนวทางรับมือที่เป็นรูปธรรม"
+        ]
+      }
+    ];
+
+    /**
+     * เกณฑ์ Rubric สำหรับประเมินตอนที่ 2 (0 - 5 คะแนน)
+     */
+    const rubricCriteria = [
+      { score: 5, label: "5 คะแนน (ดีเยี่ยม)", desc: "วิเคราะห์ตรงประเด็น ครบถ้วนทุกส่วน ให้เหตุผลเชื่อมโยงหลักการ/ข้อเท็จจริงสมเหตุสมผล และเสนอแนวทางปฏิบัติชัดเจนใช้ได้จริง" },
+      { score: 4, label: "4 คะแนน (ดี)", desc: "วิเคราะห์ถูกต้องเป็นส่วนใหญ่ ตอบครบตามคำถาม ให้เหตุผลสมเหตุสมผล แต่รายละเอียดหรือการเชื่อมโยงบริบทจริงยังขาดความลึกบางส่วน" },
+      { score: 3, label: "3 คะแนน (พอใช้)", desc: "ตอบตรงประเด็นบางส่วนหรือสรุปสั้นเกินไป การให้เหตุผลหรือการเชื่อมโยงสู่การปฏิบัติจริงยังไม่ชัดเจนนัก" },
+      { score: 2, label: "2 คะแนน (ต้องปรับปรุง)", desc: "คำตอบคลาดเคลื่อนจากบริบทบางส่วน หรือระบุข้อความสั้น ๆ โดยขาดการวิเคราะห์และเหตุผลรองรับที่เพียงพอ" },
+      { score: 1, label: "1 คะแนน (ต้องปรับปรุงมาก)", desc: "มีคำตอบเพียงเล็กน้อย ไม่สอดคล้องกับคำถามหรือขาดเหตุผลสนับสนุนที่ชัดเจน" },
+      { score: 0, label: "0 คะแนน", desc: "ไม่ได้ตอบคำถาม หรือไม่แสดงความพยายามในการตอบ" }
+    ];
+
+    const STORAGE_KEY = "pulakong_research_online_test_v1";
+    const INITIAL_SECONDS = 30 * 60; // 30 นาที
+
+    // สถานะหลักของแอปพลิเคชัน
+    let state = {
+      studentName: "",
+      studentIdClass: "",
+      testType: "ก่อนเรียน (Pre-test)",
+      mcqAnswers: {},       // { 1: "ข", ... }
+      essayAnswers: {},     // { 11: "คำตอบ...", ... }
+      essayScores: { 11: 0, 12: 0, 13: 0 }, // คะแนน Rubric ข้อ 11-13 (0-5)
+      remainingSeconds: INITIAL_SECONDS,
+      isTimerPaused: false,
+      isGraded: false,
+      lastSavedAt: null
+    };
+
+    let timerInterval = null;
+
+    // ฟังก์ชันแสดงข้อความแจ้งเตือนภายในหน้า (ไม่ใช้ alert)
+    function showBanner(message, type = "info") {
+      const banner = document.getElementById("statusBanner");
+      const inner = document.getElementById("statusBannerInner");
+      const msg = document.getElementById("statusBannerMsg");
+      banner.classList.remove("hidden");
+      msg.textContent = message;
+
+      inner.className = "rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border";
+      if (type === "success") {
+        inner.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
+      } else if (type === "warn") {
+        inner.classList.add("bg-amber-50", "border-amber-300", "text-amber-950");
+      } else {
+        inner.classList.add("bg-blue-50", "border-blue-200", "text-blue-900");
+      }
+    }
+
+    function hideBanner() {
+      document.getElementById("statusBanner").classList.add("hidden");
+    }
+
+    // บันทึกสถานะลง LocalStorage พร้อมดักจับข้อผิดพลาด
+    function saveToLocalStorage(showFeedback = false) {
+      try {
+        state.studentName = document.getElementById("studentName").value;
+        state.studentIdClass = document.getElementById("studentIdClass").value;
+        state.testType = document.getElementById("testType").value;
+        state.lastSavedAt = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById("saveStatusText").textContent =
+          `บันทึกอัตโนมัติแล้วเมื่อ ${state.lastSavedAt} น. (เก็บไว้ในเครื่องแม้สัญญาณเน็ตสะดุด)`;
+
+        if (showFeedback) {
+          showBanner("บันทึกคำตอบลงในเบราว์เซอร์เรียบร้อยแล้วครับ", "success");
+        }
+      } catch (err) {
+        document.getElementById("saveStatusText").textContent =
+          "ไม่สามารถบันทึกอัตโนมัติในพื้นที่เครื่องได้ กรุณาดาวน์โหลดรายงานผลเก็บไว้";
+      }
+    }
+
+    // โหลดข้อมูลจาก LocalStorage หากมี
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = {
+          ...state,
+          ...parsed,
+          mcqAnswers: parsed.mcqAnswers || {},
+          essayAnswers: parsed.essayAnswers || {},
+          essayScores: { 11: 0, 12: 0, 13: 0, ...(parsed.essayScores || {}) }
+        };
+      } catch (err) {
+        // หากข้อมูลเสียหาย ให้ใช้ค่าเริ่มต้นอย่างปลอดภัย
+      }
+    }
+
+    // อัปเดตสถานะการเชื่อมต่ออินเทอร์เน็ต
+    function updateNetworkStatus() {
+      const dot = document.getElementById("networkDot");
+      const online = navigator.onLine;
+      if (online) {
+        dot.className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500";
+      } else {
+        dot.className = "inline-block w-2.5 h-2.5 rounded-full bg-rose-500";
+        showBanner("ขณะนี้เครื่องอยู่ในโหมดออฟไลน์หรือสัญญาณขาดหาย แต่คำตอบยังถูกบันทึกในเครื่องอัตโนมัติครับ", "warn");
+      }
+    }
+
+    // จัดรูปแบบเวลา MM:SS
+    function formatTime(sec) {
+      const safeSec = Math.max(0, sec);
+      const mins = Math.floor(safeSec / 60);
+      const rem = safeSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById("timerDisplay");
+      const warning = document.getElementById("timerWarning");
+      const toggleBtn = document.getElementById("toggleTimerBtn");
+
+      display.textContent = formatTime(state.remainingSeconds);
+      toggleBtn.textContent = state.isTimerPaused ? "จับเวลาต่อ" : "หยุดชั่วคราว";
+
+      if (state.remainingSeconds <= 300 && state.remainingSeconds > 0) {
+        warning.classList.remove("hidden");
+        display.classList.add("text-amber-300");
+      } else {
+        warning.classList.add("hidden");
+        display.classList.remove("text-amber-300");
+      }
+    }
+
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.isTimerPaused && !state.isGraded) {
+          if (state.remainingSeconds > 0) {
+            state.remainingSeconds -= 1;
+            updateTimerUI();
+            if (state.remainingSeconds === 300) {
+              showBanner("แจ้งเตือน: เหลือเวลาทำแบบทดสอบอีก 5 นาทีสุดท้ายครับ", "warn");
+            }
+            if (state.remainingSeconds % 15 === 0) {
+              saveToLocalStorage(false);
+            }
+          } else {
+            state.isTimerPaused = true;
+            updateTimerUI();
+            showBanner("หมดเวลา 30 นาทีแล้ว ระบบได้ตรวจและสรุปผลคำตอบที่มีอยู่ให้อัตโนมัติครับ", "warn");
+            gradeAndRenderResults();
+          }
+        }
+      }, 1000);
+    }
+
+    // สร้างข้อคำถามตอนที่ 1
+    function renderMcqQuestions() {
+      const container = document.getElementById("mcqContainer");
+      container.innerHTML = "";
+
+      mcqQuestions.forEach((q) => {
+        const card = document.createElement("article");
+        card.id = `q-card-${q.id}`;
+        card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition";
+
+        const choicesHtml = Object.entries(q.choices)
+          .map(([key, text]) => {
+            const isChecked = state.mcqAnswers[q.id] === key;
+            return `
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+                isChecked
+                  ? "bg-blue-50 border-blue-500 ring-1 ring-blue-500"
+                  : "bg-slate-50/60 border-slate-200 hover:bg-slate-100/80"
+              }">
+                <input type="radio" name="mcq_${q.id}" value="${key}" ${isChecked ? "checked" : ""}
+                  class="mt-1 w-4 h-4 text-blue-700 focus:ring-blue-600 shrink-0" />
+                <span class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                  <strong class="font-bold text-blue-800 mr-1">${key}.</strong> ${text}
+                </span>
+              </label>
+            `;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800">
+              ข้อที่ ${q.id} / 10
+            </span>
+            <span class="text-xs text-slate-500">${q.topic}</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-4">
+            ${q.question}
+          </h3>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${choicesHtml}
+          </div>
+          <div id="mcq-feedback-${q.id}" class="mt-4 hidden rounded-xl p-3.5 text-sm border"></div>
+        `;
+
+        card.querySelectorAll(`input[name="mcq_${q.id}"]`).forEach((radio) => {
+          radio.addEventListener("change", (e) => {
+            state.mcqAnswers[q.id] = e.target.value;
+            renderMcqQuestions();
+            updateProgressAndNav();
+            saveToLocalStorage(false);
+            if (state.isGraded) {
+              renderMcqFeedbackOnly();
+              updateScoreSummaryCards();
+            }
+          });
+        });
+
+        container.appendChild(card);
+      });
+
+      if (state.isGraded) {
+        renderMcqFeedbackOnly();
+      }
+    }
+
+    // แสดงเฉลยและคำอธิบายรายข้อของตอนที่ 1 หลังตรวจคำตอบ
+    function renderMcqFeedbackOnly() {
+      mcqQuestions.forEach((q) => {
+        const fb = document.getElementById(`mcq-feedback-${q.id}`);
+        if (!fb) return;
+        const userAns = state.mcqAnswers[q.id];
+        const isCorrect = userAns === q.answer;
+        fb.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "text-emerald-950", "bg-rose-50", "border-rose-300", "text-rose-950");
+
+        if (isCorrect) {
+          fb.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+          fb.innerHTML = `
+            <div class="font-bold">✓ ถูกต้อง (ได้ 1 คะแนน) — เฉลยข้อ ${q.answer}</div>
+            <p class="mt-1 text-xs sm:text-sm leading-relaxed">${q.explanation}</p>
+          `;
+        } else {
+          fb.classList.add("bg-rose-50", "border-rose-300", "text-rose-950");
+          fb.innerHTML = `
+            <div class="font-bold">✗ ยังไม่ถูกต้อง (ได้ 0 คะแนน) • คำตอบที่เลือก: ${userAns || "ไม่ได้เลือก"} • เฉลยที่ถูกคือ: ข้อ ${q.answer}</div>
+            <p class="mt-1 text-xs sm:text-sm leading-relaxed">${q.explanation}</p>
+          `;
+        }
+      });
+    }
+
+    // สร้างข้อคำถามตอนที่ 2 (อัตนัย 3 ข้อ + คู่มือ Rubric + ตัวเลือกคะแนน 0-5)
+    function renderEssayQuestions() {
+      const container = document.getElementById("essayContainer");
+      container.innerHTML = "";
+
+      essayQuestions.forEach((eq) => {
+        const card = document.createElement("article");
+        card.id = `q-card-${eq.id}`;
+        card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4";
+
+        const currentText = state.essayAnswers[eq.id] || "";
+        const currentScore = Number(state.essayScores[eq.id] ?? 0);
+
+        const guideBullets = eq.guidePoints
+          .map((pt) => `<li class="text-xs sm:text-sm text-slate-700 leading-relaxed">${pt}</li>`)
+          .join("");
+
+        const rubricRows = rubricCriteria
+          .map(
+            (r) => `
+              <tr class="border-b border-slate-100 last:border-b-0">
+                <td class="py-2 pr-3 font-bold text-emerald-800 whitespace-nowrap align-top text-xs sm:text-sm">${r.label}</td>
+                <td class="py-2 text-slate-600 align-top text-xs sm:text-sm">${r.desc}</td>
+              </tr>
+            `
+          )
+          .join("");
+
+        const scoreOptions = [0, 1, 2, 3, 4, 5]
+          .map((sc) => {
+            const active = currentScore === sc;
+            return `
+              <button type="button" data-essay-id="${eq.id}" data-score="${sc}"
+                class="essay-score-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                  active
+                    ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                    : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-emerald-50"
+                }">
+                ${sc} คะแนน
+              </button>
+            `;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+              ข้อที่ ${eq.id} (${eq.numberLabel}) • เต็ม 5 คะแนน
+            </span>
+            <span class="text-xs text-slate-500">${eq.topic}</span>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-xs font-bold text-slate-500 mb-1">สถานการณ์</div>
+            <p class="text-sm sm:text-base text-slate-800 leading-relaxed">${eq.scenario}</p>
+          </div>
+
+          <div>
+            <label for="essay_input_${eq.id}" class="block text-sm sm:text-base font-bold text-slate-900 mb-2">
+              คำถาม: ${eq.prompt}
+            </label>
+            <textarea id="essay_input_${eq.id}" rows="4"
+              placeholder="พิมพ์คำตอบ การวิเคราะห์ และเหตุผลประกอบของนักศึกษาที่นี่..."
+              class="w-full rounded-xl border border-slate-300 p-3.5 text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition">${currentText}</textarea>
+          </div>
+
+          <!-- แนวคำตอบและเกณฑ์การประเมิน Rubric -->
+          <details class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5">
+            <summary class="text-xs sm:text-sm font-bold text-emerald-900 cursor-pointer select-none">
+              ดูแนวคำตอบสำคัญและเกณฑ์การให้คะแนน Rubric (0–5 คะแนน)
+            </summary>
+            <div class="mt-3 space-y-3">
+              <div>
+                <div class="text-xs font-bold text-emerald-800 mb-1">ประเด็นสำคัญที่ควรปรากฏในคำตอบ:</div>
+                <ul class="list-disc list-inside space-y-1">${guideBullets}</ul>
+              </div>
+              <div class="overflow-x-auto bg-white rounded-xl border border-emerald-100 p-2.5">
+                <table class="w-full text-left border-collapse">
+                  <tbody>${rubricRows}</tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <!-- เลือกคะแนนประเมินตนเอง / ครูผู้สอนประเมิน -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800">
+                คะแนนข้อนี้ (ประเมินตนเอง / ครูผู้สอนให้คะแนนตาม Rubric):
+              </div>
+              <div class="text-xs text-slate-500">เลือกคะแนน 0–5 คะแนน เพื่อคำนวณคะแนนตอนที่ 2</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${scoreOptions}</div>
+          </div>
+        `;
+
+        const textarea = card.querySelector(`#essay_input_${eq.id}`);
+        textarea.addEventListener("input", (e) => {
+          state.essayAnswers[eq.id] = e.target.value;
+          updateProgressAndNav();
+          saveToLocalStorage(false);
+          if (state.isGraded) {
+            renderEssaySummaryList();
+          }
+        });
+
+        card.querySelectorAll(".essay-score-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sc = Number(btn.getAttribute("data-score"));
+            state.essayScores[eq.id] = sc;
+            renderEssayQuestions();
+            saveToLocalStorage(false);
+            if (state.isGraded) {
+              updateScoreSummaryCards();
+              renderEssaySummaryList();
+            }
+          });
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    // อัปเดตแถบความคืบหน้าและปุ่มข้ามไปยังข้อ 1-13
+    function updateProgressAndNav() {
+      const navContainer = document.getElementById("questionNavButtons");
+      navContainer.innerHTML = "";
+
+      let answeredCount = 0;
+      const totalQuestions = mcqQuestions.length + essayQuestions.length; // 13 ข้อ
+
+      // ข้อ 1-10 (ตอนที่ 1)
+      mcqQuestions.forEach((q) => {
+        const done = Boolean(state.mcqAnswers[q.id]);
+        if (done) answeredCount += 1;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `${q.id}`;
+        btn.title = `ไปที่ข้อ ${q.id} (ตอนที่ 1)`;
+        btn.className = `w-9 h-9 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          done
+            ? "bg-blue-600 text-white border-blue-600"
+            : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
+        }`;
+        btn.addEventListener("click", () => {
+          document.getElementById(`q-card-${q.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        navContainer.appendChild(btn);
+      });
+
+      // ข้อ 11-13 (ตอนที่ 2)
+      essayQuestions.forEach((eq, idx) => {
+        const text = (state.essayAnswers[eq.id] || "").trim();
+        const done = text.length > 0;
+        if (done) answeredCount += 1;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `อัตนัย ${idx + 1}`;
+        btn.title = `ไปที่สถานการณ์ที่ ${idx + 1} (ตอนที่ 2)`;
+        btn.className = `px-3 h-9 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          done
+            ? "bg-emerald-600 text-white border-emerald-600"
+            : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
+        }`;
+        btn.addEventListener("click", () => {
+          document.getElementById(`q-card-${eq.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        navContainer.appendChild(btn);
+      });
+
+      const pct = Math.round((answeredCount / totalQuestions) * 100);
+      document.getElementById("progressCounter").textContent = `${answeredCount} / ${totalQuestions} ข้อ`;
+      document.getElementById("progressPercent").textContent = `(${pct}%)`;
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+    }
+
+    // คำนวณคะแนนตอนที่ 1 ตอนที่ 2 และคะแนนรวม
+    function calculateScores() {
+      let part1Score = 0;
+      mcqQuestions.forEach((q) => {
+        if (state.mcqAnswers[q.id] === q.answer) {
+          part1Score += 1;
+        }
+      });
+
+      const part2Score = essayQuestions.reduce((sum, eq) => {
+        const sc = Number(state.essayScores[eq.id] ?? 0);
+        return sum + Math.max(0, Math.min(5, sc));
+      }, 0);
+
+      const totalScore = part1Score + part2Score;
+      const percentage = (totalScore / 25) * 100;
+
+      let level = "ควรปรับปรุง";
+      let desc = "ควรทบทวนเนื้อหา ฝึกวิเคราะห์สถานการณ์ และขอคำปรึกษาเพิ่มเติม";
+      if (percentage >= 80) {
+        level = "ดีมาก";
+        desc = "วิเคราะห์ ตรวจสอบข้อมูล และประยุกต์ใช้ความรู้ได้ยอดเยี่ยม";
+      } else if (percentage >= 70) {
+        level = "ดี";
+        desc = "เข้าใจหลักการและประยุกต์ใช้ได้ดี ควรเสริมความมั่นใจบางจุด";
+      } else if (percentage >= 50) {
+        level = "พอใช้";
+        desc = "เข้าใจพื้นฐานเบื้องต้น ควรฝึกการคิดวิเคราะห์และตรวจสอบข้อมูลเพิ่ม";
+      }
+
+      return { part1Score, part2Score, totalScore, percentage, level, desc };
+    }
+
+    function updateScoreSummaryCards() {
+      const { part1Score, part2Score, totalScore, percentage, level, desc } = calculateScores();
+      document.getElementById("part1ScoreText").textContent = `${part1Score} / 10`;
+      document.getElementById("part2ScoreText").textContent = `${part2Score} / 15`;
+      document.getElementById("totalScoreText").textContent = `${totalScore} / 25`;
+      document.getElementById("percentageText").textContent = `คิดเป็น ${percentage.toFixed(2)}%`;
+      document.getElementById("proficiencyLevelText").textContent = level;
+      document.getElementById("proficiencyDescText").textContent = desc;
+    }
+
+    function renderEssaySummaryList() {
+      const listEl = document.getElementById("essaySummaryList");
+      listEl.innerHTML = "";
+      essayQuestions.forEach((eq) => {
+        const ans = (state.essayAnswers[eq.id] || "").trim();
+        const sc = Number(state.essayScores[eq.id] ?? 0);
+        const item = document.createElement("div");
+        item.className = "bg-white rounded-xl border border-slate-200 p-3.5";
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-slate-800">${eq.numberLabel}: ${eq.topic}</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              คะแนน: ${sc} / 5
+            </span>
+          </div>
+          <p class="text-slate-700 whitespace-pre-line leading-relaxed">${ans ? ans : "<em class='text-slate-400'>ไม่ได้พิมพ์คำตอบ</em>"}</p>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    // ตรวจคำตอบและแสดงส่วนรายงานผล
+    function gradeAndRenderResults() {
+      state.studentName = document.getElementById("studentName").value.trim();
+      state.studentIdClass = document.getElementById("studentIdClass").value.trim();
+      state.testType = document.getElementById("testType").value;
+
+      if (!state.studentName || !state.studentIdClass) {
+        showBanner("กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนสรุปผลรายงานครับ", "warn");
+        document.getElementById("studentName").focus();
+        return;
+      }
+
+      state.isGraded = true;
+      state.isTimerPaused = true;
+      updateTimerUI();
+      saveToLocalStorage(false);
+
+      renderMcqFeedbackOnly();
+      updateScoreSummaryCards();
+      renderEssaySummaryList();
+
+      document.getElementById("resultStudentMeta").textContent =
+        `ผู้สอบ: ${state.studentName} | รหัส/กลุ่มเรียน: ${state.studentIdClass} | ประเภท: ${state.testType} | วันที่: ${new Date().toLocaleDateString("th-TH")}`;
+
+      const resultsSection = document.getElementById("resultsSection");
+      resultsSection.classList.remove("hidden");
+      document.getElementById("reopenTestBtn").classList.remove("hidden");
+
+      hideBanner();
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // สร้างข้อความสรุปสำหรับส่งออกไฟล์ TXT / CSV / JSON
+    function buildSummaryPayload() {
+      const scores = calculateScores();
+      return {
+        institution: "ศกร.ระดับตำบลปุลากง สกร.ระดับอำเภอยะหริ่ง จังหวัดปัตตานี",
+        level: "ระดับมัธยมศึกษาตอนปลาย",
+        studentName: state.studentName || "ไม่ระบุ",
+        studentIdClass: state.studentIdClass || "ไม่ระบุ",
+        testType: state.testType,
+        exportedAt: new Date().toLocaleString("th-TH"),
+        part1Score: scores.part1Score,
+        part1Max: 10,
+        part2Score: scores.part2Score,
+        part2Max: 15,
+        totalScore: scores.totalScore,
+        totalMax: 25,
+        percentage: Number(scores.percentage.toFixed(2)),
+        proficiencyLevel: scores.level,
+        mcqAnswers: state.mcqAnswers,
+        essayAnswers: state.essayAnswers,
+        essayScores: state.essayScores
+      };
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportTxt() {
+      const p = buildSummaryPayload();
+      const lines = [
+        "สรุปผลการทำแบบทดสอบออนไลน์เพื่อการวิจัย",
+        p.institution + " (" + p.level + ")",
+        "--------------------------------------------------",
+        `ชื่อ-สกุล: ${p.studentName}`,
+        `รหัสนักศึกษา/กลุ่มเรียน: ${p.studentIdClass}`,
+        `ประเภทการสอบ: ${p.testType}`,
+        `วัน-เวลาที่ส่งออก: ${p.exportedAt}`,
+        `คะแนนตอนที่ 1 (ปรนัย): ${p.part1Score} / ${p.part1Max}`,
+        `คะแนนตอนที่ 2 (อัตนัย): ${p.part2Score} / ${p.part2Max}`,
+        `คะแนนรวม: ${p.totalScore} / ${p.totalMax} (${p.percentage}%)`,
+        `ระดับความสามารถ: ${p.proficiencyLevel}`,
+        "--------------------------------------------------",
+        "คำตอบตอนที่ 1 (ข้อ 1-10):",
+        ...mcqQuestions.map((q) => `  ข้อ ${q.id}: เลือก ${p.mcqAnswers[q.id] || "-"} (เฉลย ${q.answer})`),
+        "--------------------------------------------------",
+        "คำตอบและคะแนนตอนที่ 2:",
+        ...essayQuestions.map(
+          (eq) =>
+            `  ${eq.numberLabel} (คะแนน ${p.essayScores[eq.id] || 0}/5): ${p.essayAnswers[eq.id] || "-"}`
+        )
+      ];
+      triggerDownload(`ผลสอบ_${p.studentName || "ผู้เรียน"}.txt`, lines.join("\n"), "text/plain;charset=utf-8");
+      showBanner("ดาวน์โหลดไฟล์สรุปผล (.TXT) เรียบร้อยแล้วครับ", "success");
+    }
+
+    function exportCsv() {
+      const p = buildSummaryPayload();
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const headers = [
+        "ชื่อ-สกุล", "รหัส/กลุ่มเรียน", "ประเภทการสอบ", "ตอนที่ 1 (10)", "ตอนที่ 2 (15)",
+        "คะแนนรวม (25)", "ร้อยละ", "ระดับความสามารถ",
+        ...mcqQuestions.map((q) => `ข้อ ${q.id}`),
+        "อัตนัย 1 คำตอบ", "อัตนัย 1 คะแนน",
+        "อัตนัย 2 คำตอบ", "อัตนัย 2 คะแนน",
+        "อัตนัย 3 คำตอบ", "อัตนัย 3 คะแนน"
+      ];
+      const row = [
+        p.studentName, p.studentIdClass, p.testType, p.part1Score, p.part2Score,
+        p.totalScore, p.percentage, p.proficiencyLevel,
+        ...mcqQuestions.map((q) => p.mcqAnswers[q.id] || ""),
+        p.essayAnswers[11] || "", p.essayScores[11] || 0,
+        p.essayAnswers[12] || "", p.essayScores[12] || 0,
+        p.essayAnswers[13] || "", p.essayScores[13] || 0
+      ];
+      const csvContent = "\uFEFF" + [headers.map(esc).join(","), row.map(esc).join(",")].join("\n");
+      triggerDownload(`ผลสอบ_${p.studentName || "ผู้เรียน"}.csv`, csvContent, "text/csv;charset=utf-8");
+      showBanner("ดาวน์โหลดไฟล์ตารางข้อมูล (.CSV) เรียบร้อยแล้วครับ", "success");
+    }
+
+    function exportJson() {
+      const p = buildSummaryPayload();
+      triggerDownload(`ผลสอบ_${p.studentName || "ผู้เรียน"}.json`, JSON.stringify(p, null, 2), "application/json;charset=utf-8");
+      showBanner("ดาวน์โหลดไฟล์ข้อมูล (.JSON) เรียบร้อยแล้วครับ", "success");
+    }
+
+    // ผูกเหตุการณ์ปุ่มและอินพุตต่าง ๆ
+    function bindEvents() {
+      document.getElementById("studentName").addEventListener("input", () => saveToLocalStorage(false));
+      document.getElementById("studentIdClass").addEventListener("input", () => saveToLocalStorage(false));
+      document.getElementById("testType").addEventListener("change", () => saveToLocalStorage(false));
+
+      document.getElementById("toggleTimerBtn").addEventListener("click", () => {
+        state.isTimerPaused = !state.isTimerPaused;
+        updateTimerUI();
+        saveToLocalStorage(false);
+      });
+
+      document.getElementById("resetTimerBtn").addEventListener("click", () => {
+        state.remainingSeconds = INITIAL_SECONDS;
+        state.isTimerPaused = false;
+        updateTimerUI();
+        saveToLocalStorage(false);
+        showBanner("รีเซ็ตเวลาทำแบบทดสอบเป็น 30:00 นาทีเรียบร้อยแล้วครับ", "info");
+      });
+
+      document.getElementById("clearSavedBtn").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {}
+        state = {
+          studentName: "",
+          studentIdClass: "",
+          testType: "ก่อนเรียน (Pre-test)",
+          mcqAnswers: {},
+          essayAnswers: {},
+          essayScores: { 11: 0, 12: 0, 13: 0 },
+          remainingSeconds: INITIAL_SECONDS,
+          isTimerPaused: false,
+          isGraded: false,
+          lastSavedAt: null
+        };
+        document.getElementById("studentName").value = "";
+        document.getElementById("studentIdClass").value = "";
+        document.getElementById("testType").value = "ก่อนเรียน (Pre-test)";
+        document.getElementById("resultsSection").classList.add("hidden");
+        document.getElementById("reopenTestBtn").classList.add("hidden");
+        document.getElementById("saveStatusText").textContent =
+          "ล้างข้อมูลที่บันทึกไว้แล้ว — พร้อมเริ่มทำแบบทดสอบใหม่";
+        renderMcqQuestions();
+        renderEssayQuestions();
+        updateProgressAndNav();
+        updateTimerUI();
+        showBanner("ล้างคำตอบและข้อมูลที่บันทึกไว้เรียบร้อยแล้วครับ", "info");
+      });
+
+      document.getElementById("gradeTestBtn").addEventListener("click", gradeAndRenderResults);
+
+      document.getElementById("reopenTestBtn").addEventListener("click", () => {
+        state.isGraded = false;
+        document.getElementById("resultsSection").classList.add("hidden");
+        document.getElementById("reopenTestBtn").classList.add("hidden");
+        renderMcqQuestions();
+        showBanner("กลับสู่โหมดแก้ไขคำตอบแล้ว สามารถปรับแก้และกดตรวจคำตอบใหม่ได้ครับ", "info");
+      });
+
+      document.getElementById("printReportBtn").addEventListener("click", () => {
+        window.print();
+      });
+
+      document.getElementById("exportTxtBtn").addEventListener("click", exportTxt);
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+      document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+      document.getElementById("closeBannerBtn").addEventListener("click", hideBanner);
+
+      window.addEventListener("online", updateNetworkStatus);
+      window.addEventListener("offline", updateNetworkStatus);
+    }
+
+    // เริ่มต้นระบบเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromLocalStorage();
+      document.getElementById("studentName").value = state.studentName || "";
+      document.getElementById("studentIdClass").value = state.studentIdClass || "";
+      document.getElementById("testType").value = state.testType || "ก่อนเรียน (Pre-test)";
+
+      bindEvents();
+      renderMcqQuestions();
+      renderEssayQuestions();
+      updateProgressAndNav();
+      updateTimerUI();
+      updateNetworkStatus();
+      startTimerLoop();
+
+      if (state.isGraded) {
+        renderMcqFeedbackOnly();
+        updateScoreSummaryCards();
+        renderEssaySummaryList();
+        document.getElementById("resultStudentMeta").textContent =
+          `ผู้สอบ: ${state.studentName} | รหัส/กลุ่มเรียน: ${state.studentIdClass} | ประเภท: ${state.testType}`;
+        document.getElementById("resultsSection").classList.remove("hidden");
+        document.getElementById("reopenTestBtn").classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
